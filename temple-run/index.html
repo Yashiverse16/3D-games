@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temple Run 3D – Endless Runner</title>
+  <meta name="description" content="A stunning 3D Temple Run endless runner game built with Three.js. Dodge obstacles, collect coins, and survive as long as possible!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ==================== CANVAS ==================== -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ==================== SCREENS ==================== -->
+
+  <!-- Start Screen -->
+  <div id="startScreen" class="screen active">
+    <div class="screen-bg"></div>
+    <div class="screen-content">
+      <div class="logo-wrapper">
+        <div class="logo-icon">🏛️</div>
+        <h1 class="logo-title">TEMPLE<span>RUN</span></h1>
+        <p class="logo-sub">3D ENDLESS RUNNER</p>
+      </div>
+      <div class="controls-card glass-card">
+        <h2>Controls</h2>
+        <div class="controls-grid">
+          <div class="control-item">
+            <span class="key">←  →</span>
+            <span class="label">Dodge Lanes</span>
+          </div>
+          <div class="control-item">
+            <span class="key">↑ / Space</span>
+            <span class="label">Jump</span>
+          </div>
+          <div class="control-item">
+            <span class="key">↓</span>
+            <span class="label">Slide</span>
+          </div>
+          <div class="control-item">
+            <span class="key">P / Esc</span>
+            <span class="label">Pause</span>
+          </div>
+        </div>
+      </div>
+      <div class="best-score-display glass-card" id="startBestScore">
+        <span class="bs-label">BEST SCORE</span>
+        <span class="bs-value" id="startBestValue">0</span>
+      </div>
+      <button id="startBtn" class="btn-primary" aria-label="Start Game">
+        <span>START RUNNING</span>
+        <div class="btn-glow"></div>
+      </button>
+      <p class="version-tag">v1.0 – Built with Three.js</p>
+    </div>
+  </div>
+
+  <!-- HUD (in-game) -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-stat glass-card-sm" id="scorePanel">
+        <span class="hud-label">SCORE</span>
+        <span class="hud-value" id="scoreValue">0</span>
+      </div>
+      <div class="hud-center">
+        <div class="distance-bar-wrapper">
+          <div class="distance-label">DISTANCE</div>
+          <div class="distance-value" id="distanceValue">0 m</div>
+        </div>
+      </div>
+      <div class="hud-stat glass-card-sm" id="coinsPanel">
+        <span class="hud-label">🪙 COINS</span>
+        <span class="hud-value" id="coinsValue">0</span>
+      </div>
+    </div>
+
+    <button id="pauseBtn" class="pause-btn" aria-label="Pause Game">
+      <div class="pause-icon">
+        <span></span><span></span>
+      </div>
+    </button>
+
+    <!-- Powerup indicator -->
+    <div id="powerupIndicator" class="powerup-hud hidden">
+      <div class="powerup-icon" id="powerupIcon">⚡</div>
+      <div class="powerup-bar-bg">
+        <div class="powerup-bar" id="powerupBar"></div>
+      </div>
+    </div>
+
+    <!-- Speed indicator -->
+    <div class="speed-hud" id="speedHud">
+      <div class="speed-label">SPEED</div>
+      <div class="speed-bars" id="speedBars">
+        <div class="sb"></div><div class="sb"></div><div class="sb"></div>
+        <div class="sb"></div><div class="sb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Screen -->
+  <div id="pauseScreen" class="screen hidden">
+    <div class="screen-bg"></div>
+    <div class="screen-content">
+      <h1 class="pause-title">PAUSED</h1>
+      <div class="pause-stats glass-card">
+        <div class="stat-row">
+          <span>Score</span><span id="pauseScore">0</span>
+        </div>
+        <div class="stat-row">
+          <span>Distance</span><span id="pauseDistance">0 m</span>
+        </div>
+        <div class="stat-row">
+          <span>Coins</span><span id="pauseCoins">0</span>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button id="resumeBtn" class="btn-primary" aria-label="Resume Game">
+          <span>RESUME</span>
+          <div class="btn-glow"></div>
+        </button>
+        <button id="pauseRestartBtn" class="btn-secondary" aria-label="Restart Game">
+          <span>RESTART</span>
+        </button>
+        <button id="pauseMenuBtn" class="btn-ghost" aria-label="Main Menu">
+          <span>MAIN MENU</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameOverScreen" class="screen hidden">
+    <div class="screen-bg over-bg"></div>
+    <div class="screen-content">
+      <div class="over-icon">💀</div>
+      <h1 class="over-title">GAME OVER</h1>
+
+      <div class="results-card glass-card">
+        <div class="stat-row highlight">
+          <span>Score</span><span id="finalScore">0</span>
+        </div>
+        <div class="stat-row">
+          <span>Distance</span><span id="finalDistance">0 m</span>
+        </div>
+        <div class="stat-row">
+          <span>Coins</span><span id="finalCoins">0</span>
+        </div>
+        <div class="stat-row best-row" id="newBestRow" style="display:none">
+          <span>🏆 NEW BEST!</span><span id="finalBest">0</span>
+        </div>
+        <div class="stat-row" id="prevBestRow">
+          <span>Best Score</span><span id="finalBestValue">0</span>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button id="restartBtn" class="btn-primary" aria-label="Play Again">
+          <span>PLAY AGAIN</span>
+          <div class="btn-glow"></div>
+        </button>
+        <button id="menuBtn" class="btn-secondary" aria-label="Main Menu">
+          <span>MAIN MENU</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loadingScreen" class="screen active">
+    <div class="loading-content">
+      <div class="loader-ring"></div>
+      <p class="loading-text">Loading Temple...</p>
+    </div>
+  </div>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
